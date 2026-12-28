@@ -14,7 +14,7 @@ let package = Package(
         .target(
             name: "Reteno",
             path: "Reteno/Sources",
-            resources: [.process("PrivacyInfo.xcprivacy")]
+            resources: [.process("PrivacyInfo.xcprivacy"), .copy("Resources/InAppBase.html")]
         )
     ],
     swiftLanguageVersions: [.v5]

@@ -26,6 +26,17 @@ final class SendingServices {
         requestManager.execute(request: request, responseHandler: handler, completionHandler: completionHandler)
     }
     
+    func updateInteractionStatus(
+        status: NotificationStatus,
+        token: String,
+        completionHandler: @escaping (Result<Bool, Error>, ResponseData?) -> Void
+    ) {
+        let request = UpdateInteractionStatusRequest(status: status, token: token)
+        let handler = EmptyResponseHandler()
+        
+        requestManager.execute(request: request, responseHandler: handler, completionHandler: completionHandler)
+    }
+    
     func registerLinkClick(
         _ link: String,
         completionHandler: @escaping (Result<Bool, Error>) -> Void = { _ in }

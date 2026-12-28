@@ -34,7 +34,7 @@ final class InAppRequestService {
         requestManager.execute(request: request, responseHandler: handler) { result, dataResponse in
             switch result {
             case .success:
-                completionHandler(.success(dataResponse?.headers["x-amz-meta-version"]))
+                completionHandler(.success(dataResponse?.headers.getHeaderValue(for: "x-amz-meta-version")))
                 
             case .failure(let error):
                 completionHandler(.failure(error))

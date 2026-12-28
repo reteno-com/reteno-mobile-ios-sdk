@@ -17,7 +17,9 @@ struct InAppMessagesRequest: APIRequest {
     let encoding: any ParameterEncoding = URLEncoding.default
 
     init(eTag: String?) {
-        headers?.updateValue(eTag ?? "", forKey: "If-None-Match")
+        if let eTag, !eTag.isEmpty {
+            headers?.updateValue(eTag, forKey: "If-None-Match")
+        }
     }
     
 }

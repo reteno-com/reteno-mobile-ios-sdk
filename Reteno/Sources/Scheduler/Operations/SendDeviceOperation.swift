@@ -57,6 +57,10 @@ final class SendDeviceOperation: DateOperation, @unchecked Sendable {
             switch result {
             case .success:
                 self.storage.set(value: true, forKey: StorageKeys.isUpdatedDevice.rawValue)
+                InAppIdentityRegistry(storage: self.storage).confirmRegistration(
+                    deviceId: self.identity.deviceId,
+                    externalUserId: self.device.externalUserId
+                )
                 Reteno.inAppMessages().getInAppMessages()
             case .failure:
                 self.storage.set(value: false, forKey: StorageKeys.isUpdatedDevice.rawValue)

@@ -284,9 +284,37 @@ extension MobileRequestService {
         requestManager.execute(request: request, responseHandler: handler, completionHandler: completionHandler)
     }
     
+    func getInAppDeliveryContent(
+        deliveries: [InAppDeliveryContentKey],
+        completionHandler: @escaping (Result<InAppContents, Error>) -> Void
+    ) {
+        guard let request = InAppMessageContentRequest(deliveries: deliveries) else {
+            let error = NetworkError(
+                statusCode: nil,
+                title: "Error",
+                detail: "Delivery content can be requested for \(InAppMessageContentRequest.deliveriesLimit) deliveries at once",
+                invalidParams: nil
+            )
+            completionHandler(.failure(error))
+            return
+        }
+        
+        let handler = DecodableResponseHandler<InAppContents>()
+        requestManager.execute(request: request, responseHandler: handler, completionHandler: completionHandler)
+    }
+    
     func sendInteraction(
         interaction: NewInteraction,
         completionHandler: @escaping (Result<Bool, Error>) -> Void = { _ in }
+    ) {
+        sendInteraction(interaction: interaction) { result, _ in
+            completionHandler(result)
+        }
+    }
+    
+    func sendInteraction(
+        interaction: NewInteraction,
+        completionHandler: @escaping (Result<Bool, Error>, ResponseData?) -> Void
     ) {
         let request = NewInAppInteractionRequest(newInteraction: interaction)
         let handler = EmptyResponseHandler()

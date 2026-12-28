@@ -27,11 +27,23 @@ internal final class FileStorage {
         return nil
     }
     
+    /// Page shipped with the SDK, used until the first download succeeds. Refresh it from the production CDN only.
+    static var bundledBaseHtmlURL: URL? {
+        #if SWIFT_PACKAGE
+        let bundle = Bundle.module
+        #else
+        let sdkBundle = Bundle(for: FileStorage.self)
+        let bundle = sdkBundle.url(forResource: "Reteno", withExtension: "bundle").flatMap(Bundle.init(url:)) ?? sdkBundle
+        #endif
+        
+        return bundle.url(forResource: "InAppBase", withExtension: "html")
+    }
+    
     func getBaseHtmlContent() -> String? {
         if let cached = cachedBaseHTML {
             return cached
         }
-        guard let url = getBaseHtmlURL() else { return nil }
+        guard let url = getBaseHtmlURL() ?? Self.bundledBaseHtmlURL else { return nil }
         do {
             let content = try String(contentsOf: url, encoding: .utf8)
             cachedBaseHTML = content

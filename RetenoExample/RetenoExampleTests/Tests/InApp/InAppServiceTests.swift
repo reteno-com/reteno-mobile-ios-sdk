@@ -16,12 +16,17 @@ final class InAppServiceTests: XCTestCase {
     private var storage: KeyValueStorage!
     private var sut: InAppService!
     
+    private let identity = InAppIdentity(apiKey: "key", deviceId: "device", externalUserId: nil)
+    
     override func setUp() {
         userDefaults = UserDefaults(suiteName: "unit_tests_operations")
         storage = KeyValueStorage(storage: userDefaults)
+        storage.setInAppIdentity(identity, forKey: .inAppConfirmedIdentity)
+        let identity = self.identity
         sut = .init(
             requestService: MobileRequestService(requestManager: RequestManager.stub),
-            storage: KeyValueStorage(storage: UserDefaults(suiteName: "unit_tests_operations"))
+            storage: KeyValueStorage(storage: UserDefaults(suiteName: "unit_tests_operations")),
+            identityProvider: { identity }
         )
     }
     
@@ -35,6 +40,9 @@ final class InAppServiceTests: XCTestCase {
 
     private func clearStorage() {
         userDefaults.removeObject(forKey: StorageKeys.users.rawValue)
+        userDefaults.removeObject(forKey: StorageKeys.inAppConfirmedIdentity.rawValue)
+        userDefaults.removeObject(forKey: StorageKeys.inAppStateIdentity.rawValue)
+        userDefaults.removeObject(forKey: StorageKeys.inAppDeliveries.rawValue)
     }
     
     func test_getInAppMessages() {

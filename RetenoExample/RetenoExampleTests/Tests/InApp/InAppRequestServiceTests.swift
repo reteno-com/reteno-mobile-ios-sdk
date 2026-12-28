@@ -94,8 +94,43 @@ final class InAppRequestServiceTests: XCTestCase {
         }
     }
     
-    // MARK: Send script event
+    func test_fetchBaseHTML_doesNotAskForGzip() {
+        var request: URLRequest?
+        stub(condition: isMethodHEAD() && pathEndsWith("in-app/base.latest.html")) {
+            request = $0
+            return HTTPStubsResponse(data: Data(), statusCode: 200, headers: nil)
+        }
+        let expectation = expectation(description: "Request")
+        sut.fetchBaseHTML { _ in expectation.fulfill() }
+        waitForExpectations(timeout: 1.0)
+        
+        XCTAssertEqual(request?.value(forHTTPHeaderField: "Accept-Encoding"), "identity")
+    }
     
+    func test_downloadBaseHTML_errorPageIsNotSaved() {
+        stub(condition: pathEndsWith("in-app/base.latest.html")) { _ in
+            HTTPStubsResponse(data: Data("Forbidden".utf8), statusCode: 403, headers: nil)
+        }
+        let expectation = expectation(description: "Request")
+        var results: [Bool] = []
+        sut.downloadBaseHTML { result in
+            if case .failure = result { results.append(false) } else { results.append(true) }
+            expectation.fulfill()
+        }
+        waitForExpectations(timeout: 1.0)
+        
+        XCTAssertEqual(results, [false])
+    }
+    
+    func test_bundledBaseHTML_isShippedWithPlaceholders() throws {
+        let html = try String(contentsOf: XCTUnwrap(FileStorage.bundledBaseHtmlURL), encoding: .utf8)
+        
+        XCTAssertTrue(html.contains("${documentModel}"))
+        XCTAssertTrue(html.contains("${personalisation}"))
+    }
+    
+    // MARK: Send script event
+
     func test_sendScriptEvent_withPositiveResult() {
         stub(condition: pathEndsWith("site-script/v1/event")) { _ in
             let stubData = "OK".data(using: .utf8)

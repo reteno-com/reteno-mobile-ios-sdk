@@ -94,6 +94,7 @@
 		8DAF38902BA077D400C2D1F4 /* in_app_messages_valid.json in Resources */ = {isa = PBXBuildFile; fileRef = 8DAF388E2BA077D400C2D1F4 /* in_app_messages_valid.json */; };
 		8DAF38912BA077D400C2D1F4 /* in_app_contents_valid.json in Resources */ = {isa = PBXBuildFile; fileRef = 8DAF388F2BA077D400C2D1F4 /* in_app_contents_valid.json */; };
 		8DAF38952BA1D9D100C2D1F4 /* in_apps_async.json in Resources */ = {isa = PBXBuildFile; fileRef = 8DAF38942BA1D9D100C2D1F4 /* in_apps_async.json */; };
+		A380BBD19BA07B458A3C4ADC /* InAppPresentationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 09161A7E1B4710B6614EBA8F /* InAppPresentationTests.swift */; };
 		A7D2F7FAA55F4C512CA29507 /* ProfileStorage.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE05D3C9118F3823EE478022 /* ProfileStorage.swift */; };
 		AA1F0A0000000000000000C1 /* InAppPersonalisationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1F0A0000000000000000D1 /* InAppPersonalisationTests.swift */; };
 		B51AF01D290E924100D723CD /* MessageCountTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B51AF01C290E924100D723CD /* MessageCountTests.swift */; };
@@ -123,6 +124,7 @@
 		B5EEC30D28EEF916005D0314 /* NiblessViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5EEC30C28EEF916005D0314 /* NiblessViewController.swift */; };
 		B5EEC30F28EF2136005D0314 /* ProfileViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5EEC30E28EF2136005D0314 /* ProfileViewModel.swift */; };
 		B5EEC31128EF2321005D0314 /* ProfileViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5EEC31028EF2321005D0314 /* ProfileViewController.swift */; };
+		C9A294F48341BEAC12D341F0 /* InAppDeliveryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1FA928F0375303AE26166198 /* InAppDeliveryTests.swift */; };
 		D5095508292BDA2B009AF3BC /* AppInboxMarkAsOpenedRequestTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5095507292BDA2B009AF3BC /* AppInboxMarkAsOpenedRequestTests.swift */; };
 		D509550A292E2F44009AF3BC /* SendAppInboxMessagesIdsOperationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5095509292E2F44009AF3BC /* SendAppInboxMessagesIdsOperationTests.swift */; };
 		D545923D291D225300E589A9 /* RecomsViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = D545923C291D225300E589A9 /* RecomsViewController.swift */; };
@@ -224,6 +226,7 @@
 		030805C59AE26D53ADFDEDEB /* Pods-RetenoExample-NotificationContentExtension.production-debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-RetenoExample-NotificationContentExtension.production-debug.xcconfig"; path = "Target Support Files/Pods-RetenoExample-NotificationContentExtension/Pods-RetenoExample-NotificationContentExtension.production-debug.xcconfig"; sourceTree = "<group>"; };
 		03295ED3B29D4A1672F967B0 /* MultiAccountStorage.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MultiAccountStorage.swift; sourceTree = "<group>"; };
 		044E87C978C2C57FD07B5BFB /* Pods-RetenoExample-NotificationServiceExtension.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-RetenoExample-NotificationServiceExtension.debug.xcconfig"; path = "Target Support Files/Pods-RetenoExample-NotificationServiceExtension/Pods-RetenoExample-NotificationServiceExtension.debug.xcconfig"; sourceTree = "<group>"; };
+		09161A7E1B4710B6614EBA8F /* InAppPresentationTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = InAppPresentationTests.swift; sourceTree = "<group>"; };
 		0DFA28B3CB6E5EB4AB39F93E /* Pods_RetenoExample_RetenoExampleTests.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_RetenoExample_RetenoExampleTests.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		0F5BF6B394EE51A329D264F2 /* AddAccountViewController.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AddAccountViewController.swift; sourceTree = "<group>"; };
 		101FEB74A0CB44059CE36D95 /* Pods-RetenoExample-NotificationContentExtension.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-RetenoExample-NotificationContentExtension.debug.xcconfig"; path = "Target Support Files/Pods-RetenoExample-NotificationContentExtension/Pods-RetenoExample-NotificationContentExtension.debug.xcconfig"; sourceTree = "<group>"; };
@@ -244,6 +247,7 @@
 		188DA3AF28E1FEB500AAA6EA /* RetenoNotificationsHelperTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = RetenoNotificationsHelperTests.swift; sourceTree = "<group>"; };
 		188DA3B028E1FEB500AAA6EA /* RetenoUserNotificationTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = RetenoUserNotificationTests.swift; sourceTree = "<group>"; };
 		188DA3B228E1FEB500AAA6EA /* ApiRequestMock.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ApiRequestMock.swift; sourceTree = "<group>"; };
+		1FA928F0375303AE26166198 /* InAppDeliveryTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = InAppDeliveryTests.swift; sourceTree = "<group>"; };
 		2752B3CC294E425800CB2DFC /* ProductCategoryViewedModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProductCategoryViewedModel.swift; sourceTree = "<group>"; };
 		2752B3CE294E426300CB2DFC /* ProductCategoryViewedViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProductCategoryViewedViewModel.swift; sourceTree = "<group>"; };
 		2752B3D0294E426F00CB2DFC /* ProductCategoryViewedViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProductCategoryViewedViewController.swift; sourceTree = "<group>"; };
@@ -1237,6 +1241,8 @@
 				D5F7075B29969ED50018F304 /* InAppScriptMessageTests.swift */,
 				8D0F439F2B6A5C590040B1D4 /* InAppServiceTests.swift */,
 				AA1F0A0000000000000000D1 /* InAppPersonalisationTests.swift */,
+				1FA928F0375303AE26166198 /* InAppDeliveryTests.swift */,
+				09161A7E1B4710B6614EBA8F /* InAppPresentationTests.swift */,
 			);
 			path = InApp;
 			sourceTree = "<group>";
@@ -1706,6 +1712,8 @@
 				B593CD6C28E33FF300130C2E /* UpdateInteractionStatusRequestTests.swift in Sources */,
 				B57EAB5328ECC9D000EA1260 /* DeviceCategoryHelperTests.swift in Sources */,
 				D5CBB0D22941E58C009CB2B3 /* EcommerceTests.swift in Sources */,
+				C9A294F48341BEAC12D341F0 /* InAppDeliveryTests.swift in Sources */,
+				A380BBD19BA07B458A3C4ADC /* InAppPresentationTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -2144,7 +2152,7 @@
 				CODE_SIGN_ENTITLEMENTS = RetenoExample/RetenoExample.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 617;
+				CURRENT_PROJECT_VERSION = 641;
 				DEVELOPMENT_TEAM = X9JJR3XKX7;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = RetenoExample/SupportingFiles/Info.plist;
@@ -2224,7 +2232,7 @@
 				CODE_SIGN_ENTITLEMENTS = RetenoExample/RetenoExample.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 617;
+				CURRENT_PROJECT_VERSION = 641;
 				DEVELOPMENT_TEAM = X9JJR3XKX7;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = RetenoExample/SupportingFiles/Info.plist;
@@ -2302,7 +2310,7 @@
 				CODE_SIGN_ENTITLEMENTS = RetenoExample/RetenoExample.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 617;
+				CURRENT_PROJECT_VERSION = 641;
 				DEVELOPMENT_TEAM = X9JJR3XKX7;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = RetenoExample/SupportingFiles/Info.plist;
@@ -2380,7 +2388,7 @@
 				CODE_SIGN_ENTITLEMENTS = RetenoExample/RetenoExample.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 617;
+				CURRENT_PROJECT_VERSION = 641;
 				DEVELOPMENT_TEAM = X9JJR3XKX7;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = RetenoExample/SupportingFiles/Info.plist;
@@ -2715,7 +2723,7 @@
 				CODE_SIGN_ENTITLEMENTS = RetenoExample/RetenoExample.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 617;
+				CURRENT_PROJECT_VERSION = 641;
 				DEVELOPMENT_TEAM = X9JJR3XKX7;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = RetenoExample/SupportingFiles/Info.plist;
@@ -2743,7 +2751,7 @@
 				CODE_SIGN_ENTITLEMENTS = RetenoExample/RetenoExample.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 617;
+				CURRENT_PROJECT_VERSION = 641;
 				DEVELOPMENT_TEAM = X9JJR3XKX7;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = RetenoExample/SupportingFiles/Info.plist;

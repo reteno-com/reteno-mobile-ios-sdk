@@ -28,9 +28,9 @@ final class PassthroughView: UIView {
 final class SlideUpMessageViewController: InAppMessageWebViewController {
     private let inApp: InApp
     
-    init(inApp: InApp, inAppService: InAppService) {
+    init(inApp: InApp, delegate: InAppScriptMessageHandler? = nil) {
         self.inApp = inApp
-        super.init(with: inApp, inAppService: inAppService)
+        super.init(with: inApp, delegate: delegate)
     }
     
     required init?(coder: NSCoder) {

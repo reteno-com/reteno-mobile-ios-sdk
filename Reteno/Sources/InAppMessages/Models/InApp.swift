@@ -13,8 +13,11 @@ protocol InApp: Codable {
     var personalisation: String? { get }
     var layoutType: LayoutType { get }
     var layoutParams: LayoutParams? { get }
+    /// IID the backend assigned to a server delivery; `nil` for regular and push in-app messages.
+    var serverAssignedIid: String? { get }
 }
 
 extension InApp {
-    var personalisation:String? { nil }
+    var personalisation: String? { nil }
+    var serverAssignedIid: String? { nil }
 }

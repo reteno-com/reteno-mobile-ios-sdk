@@ -52,9 +52,14 @@ final class RequestManager {
         let urlRequest = URLRequest(url: url)
         session.downloadTask(
             with: urlRequest,
-            completionHandler: { tempFileUrl, _, error in
+            completionHandler: { tempFileUrl, urlResponse, error in
                 if let error = error {
                     completionHandler(.failure(error))
+                    return
+                }
+                guard let statusCode = ResponseData.statusCode(from: urlResponse), (200..<300).contains(statusCode) else {
+                    completionHandler(.failure(APIClientError.wrongResponse))
+                    return
                 }
                 completionHandler(.success(tempFileUrl))
             }

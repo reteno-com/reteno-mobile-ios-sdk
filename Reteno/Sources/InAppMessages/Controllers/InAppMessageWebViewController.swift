@@ -16,20 +16,30 @@ protocol InAppScriptMessageHandler: AnyObject {
         in message: InApp
     )
     
+    func inAppMessageWebViewController(
+        _ viewController: InAppMessageWebViewController,
+        didFailWith description: String,
+        in message: InApp
+    )
+    
 }
 
 class InAppMessageWebViewController: UIViewController {
+    private static let placeholderRegex = try? NSRegularExpression(pattern: #"\$\{(documentModel|personalisation)\}"#)
+    
     weak var delegate: InAppScriptMessageHandler?
     
     private let message: InApp
     let webView: WKWebView
-    private let inAppService: InAppService
-    
+    private var isTornDown = false
+    /// The web content process died: the page is blank and can't close itself anymore.
+    private(set) var isRendererTerminated = false
+
     // MARK: Init
     
-    init(with message: InApp, inAppService: InAppService) {
+    init(with message: InApp, delegate: InAppScriptMessageHandler? = nil) {
         self.message = message
-        self.inAppService = inAppService
+        self.delegate = delegate
         self.webView = InAppWebViewPool.shared.dequeueWebView()
         
         super.init(nibName: nil, bundle: nil)
@@ -47,30 +57,69 @@ class InAppMessageWebViewController: UIViewController {
         super.viewDidLoad()
         guard let htmlContent = FileStorage.shared.getBaseHtmlContent() else {
             Logger.log("Reteno: No base HTML file found", eventType: .error)
+            // Reported on the next run loop: the view loads from `init`, before the caller keeps a reference.
+            DispatchQueue.main.async { [weak self] in
+                self?.reportFailure("No base HTML file found")
+            }
             return
         }
-        
-        let personalisation = InAppPersonalisation()
-        let htmlString = htmlContent
-            .replacingOccurrences(of: "${documentModel}", with: personalisation.apply(to: message.model))
-            .replacingOccurrences(of: "${personalisation}", with: message.personalisation ?? "{}")
         
         webView.layout(in: view)
         webView.scrollView.bounces = false
         webView.navigationDelegate = self
         webView.configuration.userContentController.add(self, name: "retenoHandler")
         
-        webView.loadHTMLString(htmlString, baseURL: nil)
+        webView.loadHTMLString(Self.html(from: htmlContent, for: message), baseURL: nil)
     }
     
-    override func viewWillDisappear(_ animated: Bool) {
-        super.viewWillDisappear(animated)
+    /// Both values land inside a `<script>`, so they are escaped: a `</script>` in a text can't close it.
+    static func html(from template: String, for message: InApp) -> String {
+        let model = message.serverAssignedIid == nil ? InAppPersonalisation().apply(to: message.model) : message.model
+        let values = [
+            "documentModel": scriptSafe(model),
+            "personalisation": scriptSafe(message.personalisation ?? "{}")
+        ]
+
+        guard let regex = placeholderRegex else { return template }
         
+        let template = template as NSString
+        var result = ""
+        var location = 0
+        for match in regex.matches(in: template as String, range: NSRange(location: 0, length: template.length)) {
+            result += template.substring(with: NSRange(location: location, length: match.range.location - location))
+            result += values[template.substring(with: match.range(at: 1))] ?? ""
+            location = match.range.upperBound
+        }
+        result += template.substring(from: location)
+        
+        return result
+    }
+    
+    private static func scriptSafe(_ json: String) -> String {
+        json
+            .replacingOccurrences(of: "<", with: "\\u003c")
+            .replacingOccurrences(of: ">", with: "\\u003e")
+    }
+    
+    func suspendMedia() {
+        webView.setAllMediaPlaybackSuspended(true)
+    }
+    
+    func tearDown() {
+        guard !isTornDown else { return }
+        
+        isTornDown = true
         webView.stopLoading()
         webView.configuration.userContentController.removeScriptMessageHandler(forName: "retenoHandler")
     }
     
-    func disableScrolling() {
+    private func reportFailure(_ description: String) {
+        guard !isTornDown else { return }
+        
+        delegate?.inAppMessageWebViewController(self, didFailWith: description, in: message)
+    }
+    
+func disableScrolling() {
         webView.scrollView.isScrollEnabled = false
         webView.allowsBackForwardNavigationGestures = false
     }
@@ -101,6 +150,19 @@ extension InAppMessageWebViewController: WKNavigationDelegate {
     func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
         Logger.log(error.localizedDescription, eventType: .error)
         ErrorLogger.shared.capture(error: error)
+        reportFailure("Failed loading in-app page: \(error.localizedDescription)")
+    }
+    
+    func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
+        Logger.log(error.localizedDescription, eventType: .error)
+        ErrorLogger.shared.capture(error: error)
+        reportFailure("Failed loading in-app page: \(error.localizedDescription)")
+    }
+    
+    func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+        Logger.log("In-app renderer process terminated", eventType: .error)
+        isRendererTerminated = true
+reportFailure("In-app renderer process terminated")
     }
     
 }
@@ -120,11 +182,7 @@ extension InAppMessageWebViewController: WKScriptMessageHandler {
                 message: "Couldn't parse script message [\(message.body)]",
                 tags: ["reteno.in_app_message_id": self.message.id]
             )
-            self.inAppService.sendInteraction(
-                with: self.message,
-                status: .failed,
-                description: "Couldn't parse script message [\(message.body)]"
-            )
+            reportFailure("Couldn't parse script message [\(message.body)]")
             
             return
         }
@@ -137,11 +195,7 @@ extension InAppMessageWebViewController: WKScriptMessageHandler {
         } catch {
             Logger.log(error, eventType: .error)
             ErrorLogger.shared.capture(error: error)
-            self.inAppService.sendInteraction(
-                with: self.message,
-                status: .failed,
-                description: error.localizedDescription
-            )
+            reportFailure(error.localizedDescription)
         }
     }
     

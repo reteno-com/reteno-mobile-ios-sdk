@@ -16,6 +16,17 @@ struct InAppShowModel {
     var hasEventCondition: Bool {
         conditions.contains { $0.operator == nil && $0.operand.name == .event }
     }
+
+    /// Higher wins when several messages can be shown at once.
+    var priority: Int {
+        message.effectivePriority
+    }
+    
+    func outranks(_ other: InAppShowModel) -> Bool {
+        priority != other.priority
+            ? priority > other.priority
+            : message.messageId > other.message.messageId
+    }
 }
 
 class InAppMessagePresenter {

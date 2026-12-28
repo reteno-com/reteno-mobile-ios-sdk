@@ -82,6 +82,13 @@ final class SendUserOperation: DateOperation, @unchecked Sendable {
                     case .success:
                         if isCurrentIdentity {
                             self.storage.updateCachedDevice(infoDeviceRequest.paramsToSave ?? [:])
+                            let isNewlyConfirmed = InAppIdentityRegistry(storage: self.storage).confirmRegistration(
+                                deviceId: RequestIdentity.resolved(self.user.identity).deviceId,
+                                externalUserId: externalUserId
+                            )
+                            if isNewlyConfirmed {
+                                NotificationCenter.default.post(name: Reteno.inAppIdentityConfirmed, object: nil)
+                            }
                         }
                         if self.user.userAttributes.isSome
                             || self.user.subscriptionKeys.isNotEmpty

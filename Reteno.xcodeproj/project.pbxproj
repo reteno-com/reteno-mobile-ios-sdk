@@ -7,8 +7,10 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		17D65C5AFD86BDE7B5F43566 /* InAppIdentity.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A5A797FAF195B91F41BD5D6 /* InAppIdentity.swift */; };
 		18D02BCD28CA2F02008018F1 /* Reteno.docc in Sources */ = {isa = PBXBuildFile; fileRef = 18D02BCC28CA2F02008018F1 /* Reteno.docc */; };
 		18D02BD928CA2F02008018F1 /* Reteno.h in Headers */ = {isa = PBXBuildFile; fileRef = 18D02BCB28CA2F02008018F1 /* Reteno.h */; settings = {ATTRIBUTES = (Public, ); }; };
+		2284170D619F83B46D3CA571 /* InAppBase.html in Resources */ = {isa = PBXBuildFile; fileRef = 571F1519D9234636365CF767 /* InAppBase.html */; };
 		5E1F31182E09CDF8000E6AE7 /* DeviceIdProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E1F31172E09CDF8000E6AE7 /* DeviceIdProvider.swift */; };
 		5E1F311A2E09CE1F000E6AE7 /* DefaultDeviceIdProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E1F31192E09CE1F000E6AE7 /* DefaultDeviceIdProvider.swift */; };
 		5E1F31AA2E13D9B6000E6AE7 /* CustomDeviceIdProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E1F31A92E13D9B6000E6AE7 /* CustomDeviceIdProvider.swift */; };
@@ -21,6 +23,9 @@
 		5E9B14E92D7203E00068B734 /* SlideUpDismissalAnimator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E9B14E82D7203E00068B734 /* SlideUpDismissalAnimator.swift */; };
 		5EC5B6632CDE2BE400219220 /* AppInboxMessageStatus.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5EC5B6622CDE2BE400219220 /* AppInboxMessageStatus.swift */; };
 		5ED913452F432F4A004CAA7F /* FileStorage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5ED913442F432F4A004CAA7F /* FileStorage.swift */; };
+		9B728C08DC33AFED312F44B7 /* InAppDeliveryState.swift in Sources */ = {isa = PBXBuildFile; fileRef = B4ADD94DB141C840BEBC37CC /* InAppDeliveryState.swift */; };
+		A1B2C3D4E5F60718293A4B5D /* RequestIdentity.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60718293A4B5C /* RequestIdentity.swift */; };
+		AA1F0A0000000000000000B1 /* InAppPersonalisation.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1F0A0000000000000000A1 /* InAppPersonalisation.swift */; };
 		AEBE463D250C5648DF53F8D1 /* InAppWebViewPool.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3754AF24A046D67C6DAC08D8 /* InAppWebViewPool.swift */; };
 		E0367B462CA4A07700F88784 /* Dictionary+getHeaderValue.swift in Sources */ = {isa = PBXBuildFile; fileRef = E0367AEE2CA4A07700F88784 /* Dictionary+getHeaderValue.swift */; };
 		E0367B472CA4A07700F88784 /* BundleIdHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = E0367AAB2CA4A07700F88784 /* BundleIdHelper.swift */; };
@@ -68,7 +73,6 @@
 		E0367B712CA4A07700F88784 /* AppInboxMessagesRequest.swift in Sources */ = {isa = PBXBuildFile; fileRef = E0367AFC2CA4A07700F88784 /* AppInboxMessagesRequest.swift */; };
 		E0367B722CA4A07700F88784 /* APIRequest.swift in Sources */ = {isa = PBXBuildFile; fileRef = E0367AEC2CA4A07700F88784 /* APIRequest.swift */; };
 		E0367B732CA4A07700F88784 /* RetenoConfiguration.swift in Sources */ = {isa = PBXBuildFile; fileRef = E0367AC52CA4A07700F88784 /* RetenoConfiguration.swift */; };
-		E0367FF12CA4A07700F88784 /* RetenoSessionConfiguration.swift in Sources */ = {isa = PBXBuildFile; fileRef = E0367FF02CA4A07700F88784 /* RetenoSessionConfiguration.swift */; };
 		E0367B742CA4A07700F88784 /* Analytics+UNUserNotificationCenter.swift in Sources */ = {isa = PBXBuildFile; fileRef = E0367A8B2CA4A07700F88784 /* Analytics+UNUserNotificationCenter.swift */; };
 		E0367B752CA4A07700F88784 /* JSONInitable.swift in Sources */ = {isa = PBXBuildFile; fileRef = E0367AB92CA4A07700F88784 /* JSONInitable.swift */; };
 		E0367B762CA4A07700F88784 /* AnalyticsServiceBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = E0367A932CA4A07700F88784 /* AnalyticsServiceBuilder.swift */; };
@@ -99,14 +103,12 @@
 		E0367B8F2CA4A07700F88784 /* AppInbox.swift in Sources */ = {isa = PBXBuildFile; fileRef = E0367A8F2CA4A07700F88784 /* AppInbox.swift */; };
 		E0367B902CA4A07700F88784 /* DeviceCategory.swift in Sources */ = {isa = PBXBuildFile; fileRef = E0367B052CA4A07700F88784 /* DeviceCategory.swift */; };
 		E0367B912CA4A07700F88784 /* InAppService.swift in Sources */ = {isa = PBXBuildFile; fileRef = E0367ADE2CA4A07700F88784 /* InAppService.swift */; };
-		AA1F0A0000000000000000B1 /* InAppPersonalisation.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1F0A0000000000000000A1 /* InAppPersonalisation.swift */; };
 		E0367B922CA4A07700F88784 /* InAppScriptEventRequest.swift in Sources */ = {isa = PBXBuildFile; fileRef = E0367B152CA4A07700F88784 /* InAppScriptEventRequest.swift */; };
 		E0367B932CA4A07700F88784 /* RecomEvents.swift in Sources */ = {isa = PBXBuildFile; fileRef = E0367AF82CA4A07700F88784 /* RecomEvents.swift */; };
 		E0367B942CA4A07700F88784 /* Event.swift in Sources */ = {isa = PBXBuildFile; fileRef = E0367B0D2CA4A07700F88784 /* Event.swift */; };
 		E0367B952CA4A07700F88784 /* Logger.swift in Sources */ = {isa = PBXBuildFile; fileRef = E0367AB42CA4A07700F88784 /* Logger.swift */; };
 		E0367B962CA4A07700F88784 /* ParameterEncoding.swift in Sources */ = {isa = PBXBuildFile; fileRef = E0367AF02CA4A07700F88784 /* ParameterEncoding.swift */; };
 		E0367B972CA4A07700F88784 /* ExternalUserIdHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = E0367AAE2CA4A07700F88784 /* ExternalUserIdHelper.swift */; };
-		A1B2C3D4E5F60718293A4B5D /* RequestIdentity.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60718293A4B5C /* RequestIdentity.swift */; };
 		E0367B982CA4A07700F88784 /* InAppCheckAsyncRulesRequest.swift in Sources */ = {isa = PBXBuildFile; fileRef = E0367B112CA4A07700F88784 /* InAppCheckAsyncRulesRequest.swift */; };
 		E0367B992CA4A07700F88784 /* Ecommerce.swift in Sources */ = {isa = PBXBuildFile; fileRef = E0367AD12CA4A07700F88784 /* Ecommerce.swift */; };
 		E0367B9A2CA4A07700F88784 /* MessagesCountOperation.swift in Sources */ = {isa = PBXBuildFile; fileRef = E0367B2A2CA4A07700F88784 /* MessagesCountOperation.swift */; };
@@ -168,13 +170,17 @@
 		E0367BD22CA4A07700F88784 /* ProductCategory.swift in Sources */ = {isa = PBXBuildFile; fileRef = E0367ACC2CA4A07700F88784 /* ProductCategory.swift */; };
 		E0367BD32CA4A07700F88784 /* RecomsResponseHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = E0367ABE2CA4A07700F88784 /* RecomsResponseHandler.swift */; };
 		E0367BD42CA4A07700F88784 /* InAppScriptMessage.swift in Sources */ = {isa = PBXBuildFile; fileRef = E0367ADA2CA4A07700F88784 /* InAppScriptMessage.swift */; };
+		E0367FF12CA4A07700F88784 /* RetenoSessionConfiguration.swift in Sources */ = {isa = PBXBuildFile; fileRef = E0367FF02CA4A07700F88784 /* RetenoSessionConfiguration.swift */; };
+		FC6A7CDDE5A11AD60D4C5F37 /* InAppDeliveryEventSender.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2855667CA9ECB21DED10D4F5 /* InAppDeliveryEventSender.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
 		18D02BC828CA2F02008018F1 /* Reteno.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Reteno.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		18D02BCB28CA2F02008018F1 /* Reteno.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = Reteno.h; sourceTree = "<group>"; };
 		18D02BCC28CA2F02008018F1 /* Reteno.docc */ = {isa = PBXFileReference; lastKnownFileType = folder.documentationcatalog; path = Reteno.docc; sourceTree = "<group>"; };
+		2855667CA9ECB21DED10D4F5 /* InAppDeliveryEventSender.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = InAppDeliveryEventSender.swift; sourceTree = "<group>"; };
 		3754AF24A046D67C6DAC08D8 /* InAppWebViewPool.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = InAppWebViewPool.swift; sourceTree = "<group>"; };
+		571F1519D9234636365CF767 /* InAppBase.html */ = {isa = PBXFileReference; includeInIndex = 1; path = InAppBase.html; sourceTree = "<group>"; };
 		5E1F31172E09CDF8000E6AE7 /* DeviceIdProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceIdProvider.swift; sourceTree = "<group>"; };
 		5E1F31192E09CE1F000E6AE7 /* DefaultDeviceIdProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DefaultDeviceIdProvider.swift; sourceTree = "<group>"; };
 		5E1F31A92E13D9B6000E6AE7 /* CustomDeviceIdProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CustomDeviceIdProvider.swift; sourceTree = "<group>"; };
@@ -187,6 +193,10 @@
 		5E9B14E82D7203E00068B734 /* SlideUpDismissalAnimator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SlideUpDismissalAnimator.swift; sourceTree = "<group>"; };
 		5EC5B6622CDE2BE400219220 /* AppInboxMessageStatus.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppInboxMessageStatus.swift; sourceTree = "<group>"; };
 		5ED913442F432F4A004CAA7F /* FileStorage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileStorage.swift; sourceTree = "<group>"; };
+		8A5A797FAF195B91F41BD5D6 /* InAppIdentity.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = InAppIdentity.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F60718293A4B5C /* RequestIdentity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RequestIdentity.swift; sourceTree = "<group>"; };
+		AA1F0A0000000000000000A1 /* InAppPersonalisation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InAppPersonalisation.swift; sourceTree = "<group>"; };
+		B4ADD94DB141C840BEBC37CC /* InAppDeliveryState.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = InAppDeliveryState.swift; sourceTree = "<group>"; };
 		E0367A892CA4A07700F88784 /* Analytics+SwiftUI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Analytics+SwiftUI.swift"; sourceTree = "<group>"; };
 		E0367A8A2CA4A07700F88784 /* Analytics+UIViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Analytics+UIViewController.swift"; sourceTree = "<group>"; };
 		E0367A8B2CA4A07700F88784 /* Analytics+UNUserNotificationCenter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Analytics+UNUserNotificationCenter.swift"; sourceTree = "<group>"; };
@@ -219,7 +229,6 @@
 		E0367AAC2CA4A07700F88784 /* DebugModeHelper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DebugModeHelper.swift; sourceTree = "<group>"; };
 		E0367AAD2CA4A07700F88784 /* ExternalUserDataHelper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExternalUserDataHelper.swift; sourceTree = "<group>"; };
 		E0367AAE2CA4A07700F88784 /* ExternalUserIdHelper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExternalUserIdHelper.swift; sourceTree = "<group>"; };
-		A1B2C3D4E5F60718293A4B5C /* RequestIdentity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RequestIdentity.swift; sourceTree = "<group>"; };
 		E0367AAF2CA4A07700F88784 /* JSONConverterHelper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JSONConverterHelper.swift; sourceTree = "<group>"; };
 		E0367AB02CA4A07700F88784 /* RetenoNotificationsHelper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RetenoNotificationsHelper.swift; sourceTree = "<group>"; };
 		E0367AB12CA4A07700F88784 /* SDKStateHelper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SDKStateHelper.swift; sourceTree = "<group>"; };
@@ -237,7 +246,6 @@
 		E0367AC12CA4A07700F88784 /* Autolayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Autolayout.swift; sourceTree = "<group>"; };
 		E0367AC42CA4A07700F88784 /* Reteno.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Reteno.swift; sourceTree = "<group>"; };
 		E0367AC52CA4A07700F88784 /* RetenoConfiguration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RetenoConfiguration.swift; sourceTree = "<group>"; };
-		E0367FF02CA4A07700F88784 /* RetenoSessionConfiguration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RetenoSessionConfiguration.swift; sourceTree = "<group>"; };
 		E0367AC72CA4A07700F88784 /* DeepLinksProcessor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeepLinksProcessor.swift; sourceTree = "<group>"; };
 		E0367AC82CA4A07700F88784 /* StorableLink.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StorableLink.swift; sourceTree = "<group>"; };
 		E0367ACA2CA4A07700F88784 /* Order.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Order.swift; sourceTree = "<group>"; };
@@ -256,7 +264,6 @@
 		E0367ADB2CA4A07700F88784 /* NewInteraction.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NewInteraction.swift; sourceTree = "<group>"; };
 		E0367ADD2CA4A07700F88784 /* InAppRequestService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InAppRequestService.swift; sourceTree = "<group>"; };
 		E0367ADE2CA4A07700F88784 /* InAppService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InAppService.swift; sourceTree = "<group>"; };
-		AA1F0A0000000000000000A1 /* InAppPersonalisation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InAppPersonalisation.swift; sourceTree = "<group>"; };
 		E0367AE02CA4A07700F88784 /* InAppMessagePresenter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InAppMessagePresenter.swift; sourceTree = "<group>"; };
 		E0367AE12CA4A07700F88784 /* InAppMessages.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InAppMessages.swift; sourceTree = "<group>"; };
 		E0367AE22CA4A07700F88784 /* InAppMessageStatus.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InAppMessageStatus.swift; sourceTree = "<group>"; };
@@ -333,6 +340,7 @@
 		E0367B412CA4A07700F88784 /* RetenoUserNotification.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RetenoUserNotification.swift; sourceTree = "<group>"; };
 		E0367B422CA4A07700F88784 /* RetenoUserNotificationAction.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RetenoUserNotificationAction.swift; sourceTree = "<group>"; };
 		E0367B432CA4A07700F88784 /* UserNotificationService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserNotificationService.swift; sourceTree = "<group>"; };
+		E0367FF02CA4A07700F88784 /* RetenoSessionConfiguration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RetenoSessionConfiguration.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -372,6 +380,15 @@
 			path = Reteno;
 			sourceTree = "<group>";
 		};
+		33F3F6B1B9D2FD4A0DF7D637 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				571F1519D9234636365CF767 /* InAppBase.html */,
+			);
+			name = Resources;
+			path = Resources;
+			sourceTree = "<group>";
+		};
 		5E1F31162E09CDE3000E6AE7 /* Device */ = {
 			isa = PBXGroup;
 			children = (
@@ -390,6 +407,17 @@
 				5E70CA5C2D5A16FB0001F62D /* SlideUpTransitioningDelegate.swift */,
 			);
 			path = SlideUpPresentation;
+			sourceTree = "<group>";
+		};
+		A22FB86C7503D74DF5625B39 /* Deliveries */ = {
+			isa = PBXGroup;
+			children = (
+				8A5A797FAF195B91F41BD5D6 /* InAppIdentity.swift */,
+				B4ADD94DB141C840BEBC37CC /* InAppDeliveryState.swift */,
+				2855667CA9ECB21DED10D4F5 /* InAppDeliveryEventSender.swift */,
+			);
+			name = Deliveries;
+			path = Deliveries;
 			sourceTree = "<group>";
 		};
 		E0367A8E2CA4A07700F88784 /* Analytics */ = {
@@ -627,6 +655,7 @@
 				E0367AE22CA4A07700F88784 /* InAppMessageStatus.swift */,
 				E0367AE32CA4A07700F88784 /* PauseBehavior.swift */,
 				3754AF24A046D67C6DAC08D8 /* InAppWebViewPool.swift */,
+				A22FB86C7503D74DF5625B39 /* Deliveries */,
 			);
 			path = InAppMessages;
 			sourceTree = "<group>";
@@ -910,6 +939,7 @@
 				E0367B3A2CA4A07700F88784 /* Services */,
 				E0367B3C2CA4A07700F88784 /* Storage */,
 				E0367B442CA4A07700F88784 /* UserNotifications */,
+				33F3F6B1B9D2FD4A0DF7D637 /* Resources */,
 			);
 			path = Sources;
 			sourceTree = "<group>";
@@ -984,6 +1014,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				2284170D619F83B46D3CA571 /* InAppBase.html in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1154,6 +1185,9 @@
 				E0367BD42CA4A07700F88784 /* InAppScriptMessage.swift in Sources */,
 				5E70CA5D2D5A16FB0001F62D /* SlideUpTransitioningDelegate.swift in Sources */,
 				AEBE463D250C5648DF53F8D1 /* InAppWebViewPool.swift in Sources */,
+				17D65C5AFD86BDE7B5F43566 /* InAppIdentity.swift in Sources */,
+				9B728C08DC33AFED312F44B7 /* InAppDeliveryState.swift in Sources */,
+				FC6A7CDDE5A11AD60D4C5F37 /* InAppDeliveryEventSender.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

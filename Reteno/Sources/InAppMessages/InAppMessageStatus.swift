@@ -15,11 +15,14 @@ public enum InAppMessageStatus {
     case inAppReceivedError(error: String)
 }
 
+/// What closed the in-app. A click or a link alone doesn't close it.
 public struct InAppMessageAction {
     public let isCloseButtonClicked: Bool
+    /// Always `false`: a click doesn't close the in-app.
     public let isButtonClicked: Bool
+    /// Always `false`: a link doesn't close the in-app. Use `Reteno.addLinkHandler` to receive links.
     public let isOpenUrlClicked: Bool
-    
+
     init(
         isCloseButtonClicked: Bool = false,
         isButtonClicked: Bool = false,

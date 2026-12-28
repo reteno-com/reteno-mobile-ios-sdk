@@ -10,8 +10,30 @@ import Foundation
 final class InAppService {
     private static let cacheVersion = 1
     
+    enum FetchResult: Equatable {
+        case started
+        /// The backend hasn't confirmed the device is registered under `identity` yet; nothing was requested.
+        case registrationRequired(InAppIdentity)
+    }
+    
+    enum DeliveryUnavailableReason: String {
+        case identityChanged, unsupportedRules, missingExpiry, expired, used, outOfSchedule, rulesChanged
+    }
+    
+    enum DeliveryContentResult {
+        case content(InAppContent)
+        /// The backend refused the delivery (`404`, it is retired) or answered with another one's content.
+        case unavailable
+        case failed(Error)
+    }
+    
     private let requestService: MobileRequestService
     private let storage: KeyValueStorage
+    private let identityProvider: () -> InAppIdentity
+    private let registry: InAppIdentityRegistry
+    private let now: () -> Date
+    let deliveryStore: InAppDeliveryStore
+    let eventSender: InAppDeliveryEventSender
     
     private var showModels: [InAppShowModel] = []
     
@@ -20,59 +42,110 @@ final class InAppService {
     private var lastTimeSegmentsUpdate: [Int: Date] = [:]
     private var messages: [Message] = []
     private var contents: [InAppContent] = []
+    /// Identity the cached messages, contents and eTag belong to.
+    private(set) var stateIdentity: InAppIdentity?
     
     var inAppContents: (([InAppContent], [InAppShowModel]) -> Void)?
+    /// Called when a started fetch ended without `inAppContents` (request failed or the identity changed meanwhile).
+    var onFetchEnded: (() -> Void)?
+    /// Called after the in-app state was cleared because the identity changed.
+    var onStateCleared: (() -> Void)?
 
     init(
         requestService: MobileRequestService,
-        storage: KeyValueStorage
+        storage: KeyValueStorage,
+        identityProvider: @escaping () -> InAppIdentity = { .current },
+        registry: InAppIdentityRegistry? = nil,
+        deliveryStore: InAppDeliveryStore? = nil,
+        eventSender: InAppDeliveryEventSender? = nil,
+        now: @escaping () -> Date = Date.init
     ) {
         self.requestService = requestService
         self.storage = storage
+        self.identityProvider = identityProvider
+        self.registry = registry ?? InAppIdentityRegistry(storage: storage)
+        self.now = now
+        let deliveryStore = deliveryStore ?? InAppDeliveryStore(storage: storage, now: now)
+        self.deliveryStore = deliveryStore
+        self.eventSender = eventSender ?? InAppDeliveryEventSender(store: deliveryStore, now: now)
+        self.stateIdentity = storage.getInAppIdentity(forKey: .inAppStateIdentity)
         self.migrateCacheIfNeeded()
         self.checkForActiveCache()
+        deliveryStore.prune()
     }
     
-    func getInAppMessages() {
+    @discardableResult
+    func getInAppMessages() -> FetchResult {
+        let identity = identityProvider()
+        resetStateIfIdentityChanged(to: identity)
+        
+        guard registry.isConfirmed(identity) else {
+            Logger.log("In-app messages are not requested until the device is registered under the current identity", eventType: .verbose)
+            return .registrationRequired(identity)
+        }
+        
         let eTAg: String? = self.storage.getValue(forKey: StorageKeys.eTag.rawValue)
         requestService.getInAppMessages(eTag: eTAg) { [weak self] result in
             guard let self = self else { return }
+            
+            guard self.identityProvider() == identity, self.stateIdentity == identity else {
+                self.onFetchEnded?()
+                return
+            }
 
             switch result {
             case .success(let success):
                 self.messages = success.list.messages
-                self.storage.saveInAppMessages(messages: success.list.messages)
-                self.processingInApps(messages: success.list.messages)
-                if let eTag = success.etag {
-                    self.storage.set(value: eTag, forKey: StorageKeys.eTag.rawValue)
-                    self.storage.set(value: Date().timeIntervalSince1970, forKey: StorageKeys.inAppCacheLastUpdate.rawValue)
-                }
+                self.processingInApps(messages: success.list.messages, newList: .init(eTag: success.etag))
 
             case .failure(let failure):
-                if (failure as? APIStatusError)?.statusCode == 304 {
-                    self.messages = storage.getInAppMessages()
-                    self.contents = storage.getInAppMessageContents()
-                    
-                    self.processingInApps(messages: self.messages, isNeedDownloadContent: false)
+                let isNotModified = (failure as? APIStatusError)?.statusCode == 304
+                if isNotModified || self.messages.isEmpty {
+                    self.restoreCache()
                 }
+                guard isNotModified || self.messages.isNotEmpty else {
+                    self.onFetchEnded?()
+                    return
+                }
+                
+                self.processingInApps(messages: self.messages)
             }
         }
+        
+        return .started
     }
     
     func sendInteraction(
         with inApp: InApp,
         interactionId: String = UUID().uuidString,
         status: NewInteractionStatus = .opened,
-        description: String? = nil
+        description: String? = nil,
+        action: NewInteraction.Action? = nil
     ) {
         guard let inAppContent = inApp as? InAppContent else {
             return
         }
         
+        let iid = inAppContent.serverAssignedIid ?? interactionId
+        if status == .clicked || inAppContent.serverAssignedIid != nil {
+            guard let identity = stateIdentity else { return }
+            
+            recordEvent(
+                iid: iid,
+                messageInstanceId: inAppContent.messageInstanceId,
+                isServerAssigned: inAppContent.serverAssignedIid != nil,
+                identity: identity,
+                status: status,
+                description: description,
+                action: action
+            )
+            return
+        }
+        
         requestService.sendInteraction(
             interaction: .init(
-                id: interactionId,
-                time: Date(),
+                id: iid,
+                time: now(),
                 messageInstanceId: inAppContent.messageInstanceId,
                 status: status,
                 statusDescription: description
@@ -80,54 +153,216 @@ final class InAppService {
         )
     }
     
+    func recordEvent(
+        iid: String,
+        messageInstanceId: Int,
+        isServerAssigned: Bool,
+        identity: InAppIdentity,
+        status: NewInteractionStatus,
+        description: String? = nil,
+        action: NewInteraction.Action? = nil
+    ) {
+        let interaction = NewInteraction(
+            id: iid,
+            time: now(),
+            messageInstanceId: messageInstanceId,
+            status: status,
+            statusDescription: description,
+            action: status == .clicked ? action : nil,
+            serverAssignedIid: isServerAssigned && status != .clicked
+        )
+        if isServerAssigned, status != .clicked {
+            deliveryStore.markUsed(iid, queueing: interaction, for: identity)
+        } else {
+            deliveryStore.queue(interaction, for: identity)
+        }
+        eventSender.flush()
+    }
+    
+    func recordDeliveryEvent(
+        iid: String,
+        messageInstanceId: Int,
+        identity: InAppIdentity,
+        status: NewInteractionStatus,
+        description: String? = nil,
+        action: NewInteraction.Action? = nil
+    ) {
+        recordEvent(
+            iid: iid,
+            messageInstanceId: messageInstanceId,
+            isServerAssigned: true,
+            identity: identity,
+            status: status,
+            description: description,
+            action: action
+        )
+    }
+    
     func clearInApps() {
         storage.clearInApps()
+        messages = []
         contents = []
         showModels = []
+        inAppSegments = []
+        lastTimeSegmentsUpdate = [:]
         storage.removeValue(forKey: StorageKeys.eTag.rawValue)
         storage.removeValue(forKey: StorageKeys.inAppCacheLastUpdate.rawValue)
     }
     
     func reprocessInAppMessages() {
-        guard !messages.isEmpty else { return }
-        processingInApps(messages: messages, isNeedDownloadContent: false)
+        guard !messages.isEmpty, stateIdentity == identityProvider() else { return }
+        processingInApps(messages: messages)
     }
     
-    private func processingInApps(messages: [Message], isNeedDownloadContent: Bool = true) {
+    // MARK: Server deliveries
+    
+    func deliveryUnavailableReason(
+        for message: Message,
+        rulesFingerprint: String? = nil,
+        ignoresUsedMarker: Bool = false
+    ) -> DeliveryUnavailableReason? {
+        guard let iid = message.iid else { return nil }
+        
+        guard let identity = stateIdentity, identity == identityProvider() else { return .identityChanged }
+        guard !message.hasUnsupportedRules else { return .unsupportedRules }
+        guard let expiry = deliveryStore.expiry(of: iid, for: identity) ?? message.expiresAt else { return .missingExpiry }
+        guard expiry > now() else { return .expired }
+        guard ignoresUsedMarker || !deliveryStore.isUsed(iid, for: identity) else { return .used }
+        guard shedulerChecks([message]).isNotEmpty else { return .outOfSchedule }
+        
+        if let rulesFingerprint {
+            guard let listed = messages.first(where: { $0.iid == iid }),
+                  listed.rulesFingerprint == rulesFingerprint
+            else { return .rulesChanged }
+        }
+        
+        return nil
+    }
+    
+    func fetchDeliveryContent(for message: Message, completion: @escaping (DeliveryContentResult) -> Void) {
+        guard let iid = message.iid else {
+            completion(.unavailable)
+            return
+        }
+        
+        let identity = stateIdentity
+        let key = InAppDeliveryContentKey(iid: iid, messageInstanceId: message.messageInstanceId)
+        requestService.getInAppDeliveryContent(deliveries: [key]) { [weak self] result in
+            guard let self, self.identityProvider() == identity else {
+                completion(.unavailable)
+                return
+            }
+            
+            switch result {
+            case .success(let response):
+                let content = response.contents.first { $0.iid == iid && $0.messageInstanceId == message.messageInstanceId }
+                completion(content.map { .content($0) } ?? .unavailable)
+                
+            case .failure(let error):
+                if (error as? APIStatusError)?.statusCode == 404 {
+                    if let identity {
+                        self.deliveryStore.retire(iid, for: identity)
+                    }
+                    completion(.unavailable)
+                } else {
+                    completion(.failed(error))
+                }
+            }
+        }
+    }
+    
+    // MARK: Processing
+    
+    private func resetStateIfIdentityChanged(to identity: InAppIdentity) {
+        guard stateIdentity != identity else { return }
+        
+        if stateIdentity != nil {
+            Logger.log("In-app state cleared: identity changed", eventType: .verbose)
+        }
+        clearInApps()
+        stateIdentity = identity
+        storage.setInAppIdentity(identity, forKey: .inAppStateIdentity)
+        onStateCleared?()
+    }
+    
+    /// List just received from the backend, to be cached together with its contents.
+    private struct NewList {
+        let eTag: String?
+    }
+    
+    private func restoreCache() {
+        messages = storage.getInAppMessages().filter { !$0.isServerDelivery }
+        contents = storage.getInAppMessageContents()
+    }
+    
+    private func cache(_ list: NewList) {
+        let hasDelivery = messages.contains { $0.isServerDelivery }
+        storage.replaceInAppCache(
+            messages: messages.filter { !$0.isServerDelivery },
+            contents: contents,
+            eTag: hasDelivery ? nil : list.eTag
+        )
+    }
+    
+    private func processingInApps(messages: [Message], newList: NewList? = nil) {
         self.checkAsyncRulesSegment()
         var messageInstanceIds: [Int] = []
         self.showModels = []
         
+        if let identity = stateIdentity {
+            var expiries: [String: Date] = [:]
+            for message in messages {
+                guard let iid = message.iid, let expiresAt = message.expiresAt, expiries[iid] == nil else { continue }
+                expiries[iid] = expiresAt
+            }
+            deliveryStore.recordExpiries(expiries, for: identity)
+        }
+        
         let filteredMessage = self.shedulerChecks(messages)
                 
         for item in filteredMessage {
+            if item.isServerDelivery {
+                if let reason = deliveryUnavailableReason(for: item) {
+                    Logger.log("inApp delivery \(item.iid ?? "") skipped: \(reason.rawValue)", eventType: .verbose)
+                    continue
+                }
+                
+                showModels.append(
+                    .init(message: item, frequency: .oncePerApp, frequencyParams: nil, conditions: conditions(of: item))
+                )
+                continue
+            }
+            
             let frequencyInfo = frequencyChecks(item)
             if frequencyInfo.isActive {
                 
                 messageInstanceIds.append(item.messageInstanceId)
                 
-                var conditions:[Condition] = []
-                if item.displayRules.targeting.enabled {
-                    for conditionGroups in item.displayRules.targeting.schema!.include.groups {
-                        conditions.append(contentsOf: conditionGroups!.conditions!)
-                    }
-                }
                 showModels.append(
                     .init(
                         message: item,
                         frequency: frequencyInfo.frequency,
                         frequencyParams: frequencyInfo.params,
-                        conditions: conditions
+                        conditions: conditions(of: item)
                     )
                 )
             }
         }
         
-        if isNeedDownloadContent || self.contents.isEmpty {
-            self.downloadInAppContents(messageInstanceIds: messageInstanceIds)
+        showModels.sort { $0.outranks($1) }
+        
+        let loadedInstanceIds = Set(contents.map(\.messageInstanceId))
+        if newList != nil || !loadedInstanceIds.isSuperset(of: messageInstanceIds) {
+            self.downloadInAppContents(messageInstanceIds: messageInstanceIds, newList: newList)
         } else {
             self.inAppContents?(self.contents, self.showModels)
         }
+    }
+    
+    private func conditions(of message: Message) -> [Condition] {
+        guard message.displayRules.targeting.enabled else { return [] }
+        
+        return message.displayRules.targeting.schema?.include.groups.flatMap { $0?.conditions ?? [] } ?? []
     }
     
     private func frequencyChecks(_ message: Message) -> (isActive: Bool, frequency: PredicateName, params: FrequencyBaseParams?) {
@@ -309,23 +544,35 @@ final class InAppService {
         return filteredMessage
     }
     
-    private func downloadInAppContents(messageInstanceIds: [Int]) {
+    private func downloadInAppContents(messageInstanceIds: [Int], newList: NewList?) {
         guard messageInstanceIds.isNotEmpty else {
+            newList.map(cache)
             self.inAppContents?(self.contents, self.showModels)
             return
         }
         
+        let identity = stateIdentity
         requestService.getInAppMessageContent(messageInstanceIds: messageInstanceIds) { [weak self] result in
             guard let self = self else { return }
+            
+            guard self.stateIdentity == identity, self.identityProvider() == identity else {
+                self.onFetchEnded?()
+                return
+            }
             
             switch result {
             case .success(let result):
                 self.contents = result.contents
-                self.storage.saveInAppMessageContents(contents: result.contents)
+                if let newList {
+                    self.cache(newList)
+                } else {
+                    self.storage.saveInAppMessageContents(contents: result.contents)
+                }
                 self.inAppContents?(result.contents, self.showModels)
                 
             case .failure(let failure):
-                print(failure)
+                Logger.log(failure.localizedDescription, eventType: .error)
+                self.inAppContents?(self.contents, self.showModels)
             }
         }
     }

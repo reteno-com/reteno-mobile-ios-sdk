@@ -60,6 +60,9 @@ enum StorageKeys: String, CaseIterable {
     case isDelayedInitialization = "com.reteno.reteno-delayed-initialization.key"
     case lastBaseHTMLFetchDate = "com.reteno.last-base-html-fetch-date.key"
     case lastBaseHTMLPath = "com.reteno.last-base-html-path.key"
+    case inAppDeliveries = "com.reteno.in-app-deliveries.key"
+    case inAppConfirmedIdentity = "com.reteno.in-app-confirmed-identity.key"
+    case inAppStateIdentity = "com.reteno.in-app-state-identity.key"
 }
 
 final class KeyValueStorage {
@@ -480,6 +483,49 @@ final class KeyValueStorage {
         do {
             let encodedInAppContents = try JSONEncoder().encode(contents)
             storage.set(encodedInAppContents, forKey: StorageKeys.inAppMessageContents.rawValue)
+        } catch {
+            ErrorLogger.shared.capture(error: error)
+        }
+    }
+    
+    /// The eTag is removed first and saved last, so an app killed in between fetches the full list again.
+    func replaceInAppCache(messages: [Message], contents: [InAppContent], eTag: String?) {
+        removeValue(forKey: StorageKeys.eTag.rawValue)
+        saveInAppMessages(messages: messages)
+        saveInAppMessageContents(contents: contents)
+        
+        if let eTag {
+            set(value: Date().timeIntervalSince1970, forKey: StorageKeys.inAppCacheLastUpdate.rawValue)
+            set(value: eTag, forKey: StorageKeys.eTag.rawValue)
+        }
+    }
+    
+    // MARK: In App Deliveries
+
+    func getInAppDeliveryRecords() -> [InAppDeliveryRecord] {
+        readCollection(StorageKeys.inAppDeliveries, empty: [InAppDeliveryRecord]())
+    }
+
+    func updateInAppDeliveryRecords(_ modify: (inout [InAppDeliveryRecord]) -> Void) {
+        updateCollection(StorageKeys.inAppDeliveries, empty: [InAppDeliveryRecord](), modify)
+    }
+
+    func getInAppIdentity(forKey key: StorageKeys) -> InAppIdentity? {
+        guard let data = storageUnwrapper()?.data(forKey: key.rawValue) else { return nil }
+
+        return try? JSONDecoder().decode(InAppIdentity.self, from: data)
+    }
+
+    func setInAppIdentity(_ identity: InAppIdentity?, forKey key: StorageKeys) {
+        guard let storage = storageUnwrapper() else { return }
+
+        guard let identity else {
+            storage.removeObject(forKey: key.rawValue)
+            return
+        }
+
+        do {
+            storage.set(try JSONEncoder().encode(identity), forKey: key.rawValue)
         } catch {
             ErrorLogger.shared.capture(error: error)
         }
